@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sipohr — by Azam Ashrapov | Azam C</title>
+<style>
+  /* Цвета и шрифты */
+  :root {
+    --primary: #00ffe7;
+    --accent: #ff00c8;
+    --bg-dark: #0f0f0f;
+    --card-bg: #1c1c1c;
+    --text-light: #eee;
+    --text-muted: #888;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Open+Sans:wght@400;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin:0; padding:0;
+    background: linear-gradient(135deg, #0a0a0a, #202020);
+    color: var(--text-light);
+    font-family: 'Open Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Кастомный скроллбар */
+  body::-webkit-scrollbar {
+    width: 8px;
+  }
+  body::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+  }
+  body::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 10px;
+    border: 2px solid var(--bg-dark);
+  }
+  body::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+  }
+
+  header {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+    position: relative;
+    user-select: none;
+  }
+  /* Звезда логотип */
+  .logo-star {
+    margin: 0 auto 1rem;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, var(--primary), var(--accent));
+    clip-path: polygon(
+      50% 0%, 61% 35%, 98% 35%, 68% 57%,
+      79% 91%, 50% 70%, 21% 91%, 32% 57%,
+      2% 35%, 39% 35%
+    );
+    animation: spin 15s linear infinite;
+    box-shadow: 0 0 25px var(--primary), 0 0 40px var(--accent);
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.05); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.5rem;
+    margin: 0 0 0.25rem;
+    color: var(--primary);
+    text-shadow: 0 0 12px var(--primary);
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .language-selector {
+    margin: 2rem auto;
+    max-width: 320px;
+    text-align: center;
+  }
+  select {
+    font-size: 1rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 15px;
+    border: 1px solid var(--accent);
+    outline: none;
+    background: var(--card-bg);
+    color: var(--text-light);
+    cursor: pointer;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300ffe7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
+  }
+  select:hover, select:focus {
+    box-shadow: 0 0 15px var(--accent);
+    border-color: var(--primary);
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto 4rem;
+    padding: 0 1.5rem;
+  }
+
+  section {
+    margin-bottom: 4rem;
+  }
+  section h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    position: relative;
+    padding-bottom: 10px;
+  }
+  section h2::after {
+    content: '';
+    display: block;
+    width: 100px;
+    height: 4px;
+    background: var(--primary);
+    margin-top: 8px;
+    border-radius: 2px;
+    box-shadow: 0 0 12px var(--primary);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: var(--card-bg);
+    padding: 1.75rem;
+    border-radius: 20px;
+    border: 1px solid #333;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    color: var(--text-light);
+    cursor: default;
+    transition: transform 0.3s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+    user-select: text;
+    opacity: 0;
+    transform: translateY(20px);
+    animation:-webkit-keyframes cardFadeIn 0.5s ease forwards;
+    animation: cardFadeIn 0.5s ease forwards;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-author {
+    font-size: 0.9em;
+    font-style: italic;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Анимация появления карточек с задержкой */
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+  .card:nth-child(5) { animation-delay: 0.5s; }
+  .card:nth-child(6) { animation-delay: 0.6s; }
+  .card:nth-child(7) { animation-delay: 0.7s; }
+  .card:nth-child(8) { animation-delay: 0.8s; }
+  .card:nth-child(9) { animation-delay: 0.9s; }
+  .card:nth-child(10) { animation-delay: 1.0s; }
+  .card:nth-child(11) { animation-delay: 1.1s; }
+  .card:nth-child(12) { animation-delay: 1.2s; }
+  .card:nth-child(13) { animation-delay: 1.3s; }
+  .card:nth-child(14) { animation-delay: 1.4s; }
+  .card:nth-child(15) { animation-delay: 1.5s; }
+
+  @keyframes cardFadeIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .card:hover {
+    transform: scale(1.05) translateY(-5px);
+    box-shadow: 0 0 25px var(--accent), 0 0 10px var(--primary) inset;
+    border-color: var(--accent);
+  }
+
+  .more-btn {
+    display: block;
+    margin: 2rem auto 0;
+    background: transparent;
+    color: var(--primary);
+    font-weight: 700;
+    padding: 16px 48px;
+    border: 2px solid var(--primary);
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px var(--primary);
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+  }
+  .more-btn:hover {
+    background: var(--primary);
+    color: #000;
+    box-shadow: 0 0 30px var(--primary), 0 0 45px var(--accent);
+  }
+
+  footer {
+    background: #111;
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+    user-select: none;
+    border-top: 1px solid #333;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-star" title="Sipohr Star Logo"></div>
+  <h1>Sipohr</h1>
+  <div class="subtitle">by Azam Ashrapov — from Azam C</div>
+</header>
+
+<div class="language-selector">
+  <label for="langSelect">🌐 Choose language:</label><br/>
+  <select id="langSelect" aria-label="Select language">
+    <option value="en" selected>English</option>
+    <option value="ru">Русский</option>
+    <option value="tj">Тоҷикӣ</option>
+    <option value="fa">فارسی</option>
+  </select>
+</div>
+
+<main>
+  <section>
+    <h2 id="quotesTitle"></h2>
+    <div class="cards" id="quotesCards"></div>
+  </section>
+  <section>
+    <h2 id="factsTitle"></h2>
+    <div class="cards" id="factsCards"></div>
+  </section>
+  <section>
+      <h2 id="parablesTitle"></h2>
+      <div class="cards" id="parablesCards"></div>
+  </section>
+  <section>
+      <h2 id="motivationTitle"></h2>
+      <div class="cards" id="motivationCards"></div>
+  </section>
+  <section>
+    <h2 id="thoughtsTitle"></h2>
+    <div class="cards" id="thoughtsCards"></div>
+  </section>
+
+  <button class="more-btn" id="moreBtn">📖 Read More</button>
+</main>
+
+<footer>
+  Made with 💎 by Azam Ashrapov • Project Sipohr from Azam C — 2025
+</footer>
+
+<script>
+  const data = {
+    en: {
+      quotesTitle: "🌟 Quotes",
+      factsTitle: "🧠 Facts",
+      thoughtsTitle: "🔥 Deep Thoughts",
+      parablesTitle: "📜 Parables",
+      motivationTitle: "🚀 Motivation",
+      quotes: [
+        { text: "The future is not something we enter. The future is something we create.", author: null },
+        { text: "A river cuts through rock not because of its power, but its persistence.", author: null },
+        { text: "The best view comes after the hardest climb.", author: null },
+        { text: "He who has a why to live can bear almost any how.", author: "Friedrich Nietzsche" },
+        { text: "Knowledge speaks, but wisdom listens.", author: "Jimi Hendrix" },
+        { text: "From the heart of Sogdiana, a new light shines. That is Sipohr.", author: "Azam Ashrapov" },
+        { text: "Do not wait for leaders; do it alone, person to person.", author: "Mother Teresa" },
+        { text: "Raise your head, for a proud man is not without a head.", author: "Rudaki" },
+        { text: "To live is to love, to love is to live.", author: "Jami" },
+        { text: "A person’s worth is measured by his deeds, not by his words.", author: "Avicenna" },
+        { text: "If you want to be rich, give. If you want to be poor, keep what you have.", author: "Rumi" },
+        { text: "The world is a sea, and the heart is a boat. If the heart is not full of the water of the world, it will sail and save you.", author: "Saadi" },
+        { text: "The world is full of wonders, but few people see them.", author: "Omar Khayyam" }
+      ],
+      facts: [
+        { text: "The ancient city of Sarazm in Tajikistan is a UNESCO World Heritage site, over 5,500 years old.", author: null },
+        { text: "Persian is one of the oldest languages still in use today and has influenced countless others.", author: null },
+        { text: "A single day on Venus is longer than its entire year.", author: null },
+        { text: "The Pamir Mountains are known as the 'Roof of the World', and many of their peaks are still unclimbed.", author: null },
+        { text: "The human brain generates about 12-25 watts of electricity – enough to power a low-wattage LED light bulb.", author: null },
+        { text: "The library of Alexandria was said to hold over half a million scrolls from across the ancient world.", author: null },
+        { text: "The inventor of the algorithm, Al-Khwarizmi, was a Persian mathematician.", author: null },
+        { text: "The Navruz holiday, celebrated in Tajikistan and other countries, is recognized as a UNESCO Intangible Cultural Heritage.", author: null },
+        { text: "The Tajiks are one of the most ancient peoples in Central Asia, with a rich history spanning thousands of years.", author: null },
+        { text: "Bukhara and Samarkand, now in Uzbekistan, were historically centers of Tajik-Persian culture.", author: null },
+        { text: "The name 'Tajik' is believed to originate from the ancient Persian word for 'crown'.", author: null },
+        { text: "The world's longest glacier outside the polar regions is the Fedchenko Glacier, located in Tajikistan's Pamir Mountains.", author: null }
+      ],
+      parables: [
+        { text: "The Wise Man and the Rocks: A wise man was asked, 'What is forgiveness?' He picked up a stone and said, 'This is resentment.' He then dropped it. 'This is forgiveness.' The weight you carry is your choice.", author: null },
+        { text: "The Two Seeds: Two seeds lay side by side. The first seed said, 'I want to grow!' It grew into a mighty tree. The second said, 'I am afraid.' A chicken ate it. To live is to risk.", author: null },
+        { text: "The Echo: A boy shouted at the mountains, 'I hate you!' and the mountains shouted back, 'I hate you!'. He then shouted 'I love you!' and the mountains replied 'I love you!'. Life is an echo; what you send out, comes back.", author: null },
+        { text: "The Persian King's Ring: A king asked for a ring that would make him sad when happy and happy when sad. The jewelers inscribed: 'This too shall pass.' It reminded him of the transient nature of everything.", author: null },
+        { text: "The Merchant's Son: A rich merchant sent his son to learn wisdom. The wise man showed the son a map and said, 'Your heart is like this map. It has many roads, but only one leads to peace.' The son then realized that inner peace is found not in wealth, but in following the path of virtue.", author: null },
+        { text: "The Bird and the Hunter: A bird perched on a branch saw a hunter preparing to shoot. The bird did not fly away, but sang a beautiful song. The hunter was so moved by the song that he lowered his bow and left. The bird sang to him: 'A moment of beauty is more valuable than any prize.'", author: null }
+      ],
+      motivation: [
+        { text: "One step is better than no steps. Today, just take one. Tomorrow, another. Soon you'll be looking back from the mountaintop.", author: null },
+        { text: "Your mind is a garden. Your thoughts are the seeds. You can grow flowers or you can grow weeds. Choose carefully what you plant today.", author: null },
+        { text: "Don't compare your Chapter 1 to someone else's Chapter 20. Your journey is unique. Honor it.", author: null },
+        { text: "The secret to getting ahead is getting started. Break your overwhelming task into small, manageable pieces. And then, just start with the first piece.", author: null },
+        { text: "Discipline is the bridge between goals and accomplishment. Motivation gets you going, but discipline keeps you growing.", author: null },
+        { text: "A drop of water can wear away a stone. Don't be afraid to start small. Consistency is the key to all progress.", author: null },
+        { text: "Success is not a final destination, but a continuous journey. Enjoy the process and learn from every setback.", author: null }
+      ],
+      thoughts: [
+        { text: "In Sipohr, every line of code has a soul, echoing the poetry of Rudaki.", author: "Azam Ashrapov" },
+        { text: "Silence is not empty. It's full of answers. We just need to learn how to listen.", author: null },
+        { text: "Perhaps consciousness is the universe's way of experiencing itself. We are the eyes of the cosmos.", author: null },
+        { text: "The internet is a collective human consciousness, a mirror reflecting our best and worst selves.", author: null },
+        { text: "What if gravity isn't a force, but a consequence of time flowing at different rates in different places?", author: null },
+        { text: "Azam C creates, while others imitate.", author: "Azam Ashrapov" },
+        { text: "True wisdom lies not in the accumulation of knowledge, but in the understanding of how little we truly know.", author: "Socrates" }
+      ]
+    },
+    ru: {
+      quotesTitle: "🌟 Цитаты",
+      factsTitle: "🧠 Факты",
+      thoughtsTitle: "🔥 Глубокие мысли",
+      parablesTitle: "📜 Притчи",
+      motivationTitle: "🚀 Мотивация",
+      quotes: [
+        { text: "Будущее — это не то, куда мы входим. Будущее — это то, что мы создаём.", author: null },
+        { text: "Река пробивает скалу не силой, а настойчивостью.", author: null },
+        { text: "Лучший вид открывается после самого трудного подъёма.", author: null },
+        { text: "Тот, у кого есть «зачем» жить, может вынести почти любое «как».", author: "Фридрих Ницше" },
+        { text: "Знание говорит, а мудрость слушает.", author: "Джими Хендрикс" },
+        { text: "Из сердца Согдианы сияет новый свет. Это Sipohr.", author: "Азам Ашрапов" },
+        { text: "Не ждите лидеров; делайте всё сами, от человека к человеку.", author: "Мать Тереза" },
+        { text: "Подними голову, ибо гордый человек не без головы.", author: "Рудаки" },
+        { text: "Жить — значит любить, любить — значит жить.", author: "Джами" },
+        { text: "Ценность человека измеряется его делами, а не его словами.", author: "Авиценна" },
+        { text: "Если хочешь быть богатым, отдавай. Если хочешь быть бедным, держи то, что имеешь.", author: "Руми" },
+        { text: "Мир — это море, а сердце — лодка. Если сердце не будет полно водой мира, оно поплывет и спасет тебя.", author: "Саади" },
+        { text: "Мир полон чудес, но немногие люди их видят.", author: "Омар Хайям" }
+      ],
+      facts: [
+        { text: "Древний город Саразм в Таджикистане, которому более 5500 лет, является объектом Всемирного наследия ЮНЕСКО.", author: null },
+        { text: "Персидский язык — один из древнейших языков, используемых до сих пор, и он повлиял на бесчисленное множество других.", author: null },
+        { text: "Один день на Венере длиннее, чем весь её год.", author: null },
+        { text: "Горы Памира известны как «Крыша мира», и многие их вершины до сих пор не покорены.", author: null },
+        { text: "Человеческий мозг генерирует 12-25 ватт электроэнергии — достаточно для питания светодиодной лампочки.", author: null },
+        { text: "Александрийская библиотека, по преданию, хранила более полумиллиона свитков со всего древнего мира.", author: null },
+        { text: "Изобретатель алгоритма, Аль-Хорезми, был персидским математиком.", author: null },
+        { text: "Праздник Навруз, отмечаемый в Таджикистане и других странах, признан ЮНЕСКО нематериальным культурным наследием.", author: null },
+        { text: "Таджики — один из самых древних народов Центральной Азии, с богатой историей, насчитывающей тысячи лет.", author: null },
+        { text: "Бухара и Самарканд, ныне находящиеся в Узбекистане, исторически были центрами таджикско-персидской культуры.", author: null },
+        { text: "Считается, что название «таджик» происходит от древнего персидского слова, означающего «корона».", author: null },
+        { text: "Самый длинный ледник в мире за пределами полярных регионов — это ледник Федченко, расположенный в горах Памира в Таджикистане.", author: null }
+      ],
+      parables: [
+        { text: "Мудрец и камни: Мудреца спросили: «Что такое прощение?» Он поднял камень и сказал: «Это обида». Затем он уронил его. «А это — прощение». Ноша, которую ты несешь, — это твой выбор.", author: null },
+        { text: "Два семени: Два семени лежали рядом. Первое сказало: «Я хочу расти!» и превратилось в могучее дерево. Второе сказало: «Я боюсь». Его съела курица. Жить — значит рисковать.", author: null },
+        { text: "Эхо: Мальчик крикнул горам: «Я тебя ненавижу!», и горы ответили: «Я тебя ненавижу!». Тогда он крикнул: «Я тебя люблю!», и горы ответили: «Я тебя люблю!». Жизнь — это эхо; что посылаешь, то и возвращается.", author: null },
+        { text: "Кольцо персидского царя: Царь попросил кольцо, которое делало бы его грустным в счастье и счастливым в печали. Ювелиры выгравировали: «И это тоже пройдет». Это напоминало ему о бренности всего сущего.", author: null },
+        { text: "Сын купца: Богатый купец отправил своего сына учиться мудрости. Мудрец показал сыну карту и сказал: «Твое сердце подобно этой карте. В нем много дорог, но только одна ведет к покою». Тогда сын понял, что внутренний покой находится не в богатстве, а в следовании пути добродетели.", author: null },
+        { text: "Птица и охотник: Птица, сидящая на ветке, увидела, как охотник готовится выстрелить. Птица не улетела, а спела прекрасную песню. Охотник был так тронут песней, что опустил лук и ушел. Птица пропела ему: «Мгновение красоты ценнее любой добычи».", author: null }
+      ],
+      motivation: [
+        { text: "Один шаг лучше, чем ни одного. Сегодня сделай лишь один. Завтра — еще один. Скоро ты будешь смотреть назад с вершины горы.", author: null },
+        { text: "Твой разум — это сад. Твои мысли — семена. Ты можешь вырастить цветы, а можешь — сорняки. Тщательно выбирай, что сажаешь сегодня.", author: null },
+        { text: "Не сравнивай свою первую главу с чьей-то двадцатой. Твой путь уникален. Уважай его.", author: null },
+        { text: "Секрет движения вперед — это начать. Разбей огромную задачу на маленькие, управляемые части. А затем просто начни с первой.", author: null },
+        { text: "Дисциплина — это мост между целями и достижениями. Мотивация заставляет тебя начать, но дисциплина заставляет тебя расти.", author: null },
+        { text: "Капля воды может сточить камень. Не бойся начинать с малого. Последовательность — ключ ко всему прогрессу.", author: null },
+        { text: "Успех — это не конечная точка, а непрерывное путешествие. Наслаждайся процессом и учись на каждой неудаче.", author: null }
+      ],
+      thoughts: [
+        { text: "В Sipohr каждая строка кода имеет душу, вторя поэзии Рудаки.", author: "Азам Ашрапов" },
+        { text: "Тишина не пуста. Она полна ответов. Нам просто нужно научиться слушать.", author: null },
+        { text: "Возможно, сознание — это способ Вселенной познать саму себя. Мы — глаза космоса.", author: null },
+        { text: "Интернет — это коллективное человеческое сознание, зеркало, отражающее наши лучшие и худшие стороны.", author: null },
+        { text: "Что если гравитация — это не сила, а следствие того, что время течет с разной скоростью в разных местах?", author: null },
+        { text: "Azam C создает, остальные подражают.", author: "Азам Ашрапов" },
+        { text: "Истинная мудрость заключается не в накоплении знаний, а в понимании того, как мало мы на самом деле знаем.", author: "Сократ" }
+      ]
+    },
+    tj: {
+      quotesTitle: "🌟 Иқтибосҳо",
+      factsTitle: "🧠 Далелҳо",
+      thoughtsTitle: "🔥 Андешаҳои амиқ",
+      parablesTitle: "📜 Масалҳо",
+      motivationTitle: "🚀 Ҳавасмандӣ",
+      quotes: [
+        { text: "Оянда чизе нест, ки мо ба он ворид мешавем. Оянда чизест, ки мо онро месозем.", author: null },
+        { text: "Дарё сангро на бо қувваташ, балки бо истодагариаш мешикофад.", author: null },
+        { text: "Манзараи беҳтарин пас аз душвортарин баромадан намоён мешавад.", author: null },
+        { text: "Касе, ки 'чаро'-и зиндагӣ кардан дорад, қариб ба ҳар 'чи тавр' тоб оварда метавонад.", author: "Фридрих Нитсше" },
+        { text: "Дониш сухан мегӯяд, аммо хирад гӯш медиҳад.", author: "Ҷимӣ Ҳендрикс" },
+        { text: "Аз қалби Суғд нури нав медурахшад. Ин Sipohr аст.", author: "Азам Ашрапов" },
+        { text: "Пешвоёнро интизор нашавед; худатон танҳо, инсон ба инсон амал кунед.", author: "Модар Тереза" },
+        { text: "Сар баланд дор, ки мағрур бесар нест.", author: "Рӯдакӣ" },
+        { text: "Зистан ба маънии ошиқист, ошиқ будан ба маънии зиндагӣ.", author: "Ҷомӣ" },
+        { text: "Қимати инсон ба корҳояш аст, на ба суханҳояш.", author: "Абӯалӣ ибни Сино" },
+        { text: "Агар мехоҳӣ сарватманд шавӣ, бахш. Агар мехоҳӣ камбағал шавӣ, он чи дорӣ, нигоҳ дор.", author: "Румӣ" },
+        { text: "Дунё дарёст ва дил киштӣ. Агар киштӣ аз оби дунё пур нашавад, меравад ва туро наҷот медиҳад.", author: "Саъдӣ" },
+        { text: "Ҷаҳон пур аз мӯъҷизаҳост, аммо одамони кам онҳоро мебинанд.", author: "Умар Хайём" }
+      ],
+      facts: [
+        { text: "Шаҳри қадимаи Саразм дар Тоҷикистон, ки зиёда аз 5500 сол дорад, объекти Мероси ҷаҳонии ЮНЕСКО мебошад.", author: null },
+        { text: "Забони форсӣ яке аз қадимтарин забонҳоест, ки то имрӯз истифода мешавад ва ба забонҳои бешумори дигар таъсир расонидааст.", author: null },
+        { text: "Як рӯз дар Зуҳра аз як соли пурраи он дарозтар аст.", author: null },
+        { text: "Кӯҳҳои Помир бо номи 'Боми ҷаҳон' машҳуранд ва бисёре аз қуллаҳои он то ҳол фатҳ нашудаанд.", author: null },
+        { text: "Майнаи сари инсон тақрибан 12-25 ватт нерӯи барқ тавлид мекунад – кифоя барои фурӯзон кардани чароғи LED-и камқувват.", author: null },
+        { text: "Гуфта мешавад, ки Китобхонаи Искандария беш аз ним миллион дастхатро аз тамоми ҷаҳони қадим дар худ нигоҳ медошт.", author: null },
+        { text: "Ихтироъкори алгоритм, Ал-Хоразмӣ, риёзидони форс буд.", author: null },
+        { text: "Иди Наврӯз, ки дар Тоҷикистон ва дигар кишварҳо таҷлил мешавад, аз ҷониби ЮНЕСКО мероси фарҳангии ғайримоддӣ эътироф шудааст.", author: null },
+        { text: "Тоҷикон яке аз қадимтарин мардумони Осиёи Марказӣ бо таърихи бойи ҳазорсолаҳо мебошанд.", author: null },
+        { text: "Бухоро ва Самарқанд, ки ҳоло дар Узбекистон мебошанд, таърихан марказҳои фарҳанги тоҷикӣ-форсӣ буданд.", author: null },
+        { text: "Гумон меравад, ки номи 'тоҷик' аз калимаи қадимаи форсии 'тоҷ' ба вуҷуд омадааст.", author: null },
+        { text: "Дарозтарин пирях дар берун аз минтақаҳои қутбӣ пиряхи Федченко мебошад, ки дар кӯҳҳои Помири Тоҷикистон воқеъ аст.", author: null }
+      ],
+      parables: [
+        { text: "Ҳаким ва сангҳо: Аз ҳакиме пурсиданд: 'Бахшиш чист?' Ӯ сангеро бардошта гуфт: 'Ин кина аст'. Сипас онро партофт. 'Ва ин бахшиш аст'. Боре, ки мебардорӣ, интихоби худи туст.", author: null },
+        { text: "Ду дона: Ду дона дар паҳлӯи ҳам мехобиданд. Донаи аввал гуфт: 'Ман калон шудан мехоҳам!' ва ба дарахти бузург табдил ёфт. Дуюмӣ гуфт: 'Ман метарсам'. Чӯҷае онро хӯрд. Зиндагӣ кардан — таваккал кардан аст.", author: null },
+        { text: "Аксуламал: Писаре ба кӯҳҳо дод зад: 'Ман аз ту нафрат дорам!' ва кӯҳҳо ҷавоб доданд: 'Ман аз ту нафрат дорам!'. Сипас ӯ дод зад: 'Ман туро дӯст медорам!' ва кӯҳҳо ҷавоб доданд: 'Ман туро дӯст медорам!'. Зиндагӣ аксуламал аст; чиро ки мефиристӣ, ҳамон бармегардад.", author: null },
+        { text: "Ангуштарини шоҳи Форс: Шоҳе ангуштарине хост, ки ӯро ҳангоми хушбахтӣ ғамгин ва ҳангоми ғамгинӣ хушбахт созад. Заргарон навиштанд: 'Ин ҳам бигзарад'. Ин ба ӯ нопойдории ҳама чизро хотиррасон мекард.", author: null },
+        { text: "Писари тоҷир: Тоҷири сарватманд писарашро барои омӯхтани хирад фиристод. Ҳаким ба писар харитаеро нишон дода гуфт: 'Дили ту ба ин харита монанд аст. Он роҳҳои зиёд дорад, аммо танҳо яке ба сулҳ мебарад.' Сипас писар фаҳмид, ки сулҳи ботинӣ на дар сарват, балки дар пайравӣ аз роҳи фазилат ёфт мешавад.", author: null },
+        { text: "Парранда ва шикорчӣ: Паррандае, ки дар шохае нишаста буд, дид, ки шикорчӣ барои тир андохтан тайёр мешавад. Парранда напаррида, суруди зебое хонд. Шикорчӣ аз ин суруд чунон мутаассир шуд, ки камонашро поин овард ва рафт. Парранда ба ӯ суруд хонд: 'Як лаҳзаи зебоӣ аз ҳар як тӯҳфае арзишмандтар аст.'", author: null }
+      ],
+      motivation: [
+        { text: "Як қадам аз ҳеҷ қадам беҳтар аст. Имрӯз танҳо як қадам гузор. Фардо — боз як қадами дигар. Ба зудӣ ту аз қуллаи кӯҳ ба қафо назар хоҳӣ кард.", author: null },
+        { text: "Ақли ту боғ аст. Фикрҳои ту тухмҳоянд. Ту метавонӣ гул парвариш кунӣ ё алафи бегона. Бодиққат интихоб кун, ки имрӯз чӣ мекорӣ.", author: null },
+        { text: "Боби 1-уми худро бо боби 20-уми каси дигар муқоиса накун. Сафари ту беназир аст. Онро эҳтиром кун.", author: null },
+        { text: "Сирри пешрафт — ин оғоз кардан аст. Вазифаи бузурги худро ба қисмҳои хурди идорашаванда тақсим кун. Ва он гоҳ танҳо аз қисми якум оғоз намо.", author: null },
+        { text: "Интизом пулест байни ҳадафҳо ва дастовардҳо. Ҳавасмандӣ туро ба роҳ меандозад, аммо интизом туро дар рушд нигоҳ медорад.", author: null },
+        { text: "Як қатра об метавонад сангро бишканад. Аз оғози хурд натарс. Мунтазамӣ калиди ҳама пешрафтҳост.", author: null },
+        { text: "Муваффақият нуқтаи ниҳоӣ нест, балки як сафари доимӣ аст. Аз раванд лаззат бар ва аз ҳар нокомӣ омӯз.", author: null }
+      ],
+      thoughts: [
+        { text: "Дар Sipohr ҳар як сатри код ҷон дорад, ки акси садои шеъри Рӯдакиро медиҳад.", author: "Азам Ашрапов" },
+        { text: "Сукут холӣ нест. Он пур аз ҷавобҳост. Мо танҳо бояд гӯш карданро ёд гирем.", author: null },
+        { text: "Шояд шуур роҳи коинот барои таҷриба кардани худаш бошад. Мо чашмони кайҳон ҳастем.", author: null },
+        { text: "Интернет — ин шуури дастаҷамъии инсоният, оинаест, ки беҳтарин ва бадтарин ҷонибҳои моро инъикос мекунад.", author: null },
+        { text: "Чӣ мешавад, агар ҷозиба қувва набошад, балки оқибати дар ҷойҳои гуногун бо суръати гуногун ҷорӣ шудани вақт бошад?", author: null },
+        { text: "Azam C меофарад, дигарон тақлид мекунанд.", author: "Азам Ашрапов" },
+        { text: "Ҳикмати ҳақиқӣ дар ҷамъоварии дониш нест, балки дар фаҳмидани он аст, ки мо дар ҳақиқат чӣ қадар кам медонем.", author: "Суқрот" }
+      ]
+    },
+    fa: {
+      quotesTitle: "🌟 نقل‌قول‌ها",
+      factsTitle: "🧠 حقایق",
+      thoughtsTitle: "🔥 افکار عمیق",
+      parablesTitle: "📜 حکایات",
+      motivationTitle: "🚀 انگیزه",
+      quotes: [
+        { text: "آینده چیزی نیست که به آن وارد شویم. آینده چیزی است که ما آن را می‌سازیم.", author: null },
+        { text: "رودخانه سنگ را نه با قدرتش، بلکه با پایداری‌اش می‌شکافد.", author: null },
+        { text: "بهترین منظره پس از سخت‌ترین صعود به دست می‌آید.", author: null },
+        { text: "کسی که چرایی برای زندگی دارد، تقریبا هر چگونه‌ای را تحمل می‌کند.", author: "فریدریش نیچه" },
+        { text: "دانش صحبت می‌کند، اما خرد گوش می‌دهد.", author: "جیمی هندریکس" },
+        { text: "از قلب سغد، نوری نو می‌تابد. این Sipohr است.", author: "عظام اشراپوف" },
+        { text: "منتظر رهبران نباشید؛ خودتان به تنهایی، نفر به نفر، عمل کنید.", author: "مادر ترزا" },
+        { text: "سر برافراز، که مردِ سرکش بی‌سر نیست.", author: "رودکی" },
+        { text: "زیستن یعنی عاشق بودن، عاشق بودن یعنی زیستن.", author: "جامی" },
+        { text: "ارزش انسان به کارهایش است، نه به سخنانش.", author: "ابوعلی سینا" },
+        { text: "اگر می‌خواهی ثروتمند باشی، ببخش. اگر می‌خواهی فقیر باشی، آنچه داری را نگه دار.", author: "رومی" },
+        { text: "دنیا دریاست و دل کشتی. اگر کشتی از آب دنیا پر نشود، می‌رود و تو را نجات می‌دهد.", author: "سعدی" },
+        { text: "جهان پر از معجزات است، اما مردم کمی آن‌ها را می‌بینند.", author: "عمر خیام" }
+      ],
+      facts: [
+        { text: "شهر باستانی سرزم در تاجیکستان با قدمت بیش از ۵۵۰۰ سال، در فهرست میراث جهانی یونسکو قرار دارد.", author: null },
+        { text: "زبان فارسی یکی از قدیمی‌ترین زبان‌هایی است که هنوز در حال استفاده است و بر زبان‌های بی‌شمار دیگری تأثیر گذاشته است.", author: null },
+        { text: "یک روز در سیاره زهره طولانی‌تر از کل سال آن است.", author: null },
+        { text: "کوه‌های پامیر به 'بام جهان' معروف هستند و بسیاری از قله‌های آن هنوز فتح نشده‌اند.", author: null },
+        { text: "مغز انسان حدود ۱۲ تا ۲۵ وات برق تولید می‌کند – به اندازه‌ای که یک لامپ ال‌ای‌دی کم‌مصرف را روشن کند.", author: null },
+        { text: "گفته می‌شود کتابخانه اسکندریه بیش از نیم میلیون طومار از سراسر جهان باستان را در خود جای داده بود.", author: null },
+        { text: "مخترع الگوریتم، خوارزمی، یک ریاضیدان پارسی بود.", author: null },
+        { text: "جشن نوروز که در تاجیکستان و دیگر کشورها برگزار می‌شود، توسط یونسکو به عنوان میراث فرهنگی ناملموس شناخته شده است.", author: null },
+        { text: "تاجیک‌ها یکی از باستانی‌ترین مردمان آسیای مرکزی با تاریخی غنی هستند که هزاران سال قدمت دارد.", author: null },
+        { text: "بخارا و سمرقند، که اکنون در ازبکستان هستند، از لحاظ تاریخی مراکز فرهنگ تاجیک-فارسی بودند.", author: null },
+        { text: "اعتقاد بر این است که نام 'تاجیک' از کلمه باستانی فارسی به معنای 'تاج' گرفته شده است.", author: null },
+        { text: "طولانی‌ترین یخچال طبیعی جهان در خارج از مناطق قطبی، یخچال فدچنکو است که در کوه‌های پامیر تاجیکستان قرار دارد.", author: null }
+      ],
+      parables: [
+        { text: "مرد دانا و سنگ‌ها: از مردی دانا پرسیدند: 'بخشش چیست؟' او سنگی را برداشت و گفت: 'این کینه است'. سپس آن را انداخت. 'و این بخشش است'. باری که حمل می‌کنی، انتخاب خودت است.", author: null },
+        { text: "دو دانه: دو دانه کنار هم بودند. دانه اولی گفت: 'من می‌خواهم رشد کنم!' و به درختی تنومند تبدیل شد. دومی گفت: 'من می‌ترسم'. مرغی آن را خورد. زندگی کردن یعنی ریسک کردن.", author: null },
+        { text: "پژواک: پسری به کوه‌ها فریاد زد: 'از تو متنفرم!' و کوه‌ها پاسخ دادند: 'از تو متنفرم!'. سپس فریاد زد: 'دوستت دارم!' و کوه‌ها پاسخ دادند: 'دوستت دارم!'. زندگی یک پژواک است؛ هر چه بفرستی، بازمی‌گردد.", author: null },
+        { text: "انگشتر پادشاه پارسی: پادشاهی انگشتری خواست که او را در هنگام شادی غمگین و در هنگام غم شاد کند. جواهرسازان روی آن حک کردند: 'این نیز بگذرد'. این به او گذرا بودن همه چیز را یادآوری می‌کرد.", author: null },
+        { text: "پسر تاجر: تاجری ثروتمند پسرش را برای آموختن خرد فرستاد. مرد دانا نقشه‌ای را به پسر نشان داد و گفت: 'قلب تو مانند این نقشه است. راه‌های زیادی دارد، اما تنها یکی به صلح منجر می‌شود.' سپس پسر فهمید که صلح درونی نه در ثروت، بلکه در پیروی از راه فضیلت یافت می‌شود.", author: null },
+        { text: "پرنده و شکارچی: پرنده‌ای که بر شاخه‌ای نشسته بود، شکارچی را دید که برای تیراندازی آماده می‌شود. پرنده پرواز نکرد، بلکه آواز زیبایی خواند. شکارچی چنان تحت تأثیر آواز قرار گرفت که کمانش را پایین آورد و رفت. پرنده برای او خواند: 'لحظه‌ای از زیبایی ارزشمندتر از هر شکاری است.'", author: null }
+      ],
+      motivation: [
+        { text: "یک قدم بهتر از هیچ قدمی است. امروز فقط یک قدم بردار. فردا، یکی دیگر. به زودی از قله کوه به گذشته نگاه خواهی کرد.", author: null },
+        { text: "ذهن تو یک باغ است. افکار تو دانه‌ها هستند. می‌توانی گل پرورش دهی یا علف هرز. با دقت انتخاب کن که امروز چه می‌کاری.", author: null },
+        { text: "فصل اول زندگی خود را با فصل بیستم زندگی دیگری مقایسه نکن. سفر تو منحصر به فرد است. به آن احترام بگذار.", author: null },
+        { text: "راز پیشرفت، شروع کردن است. کار طاقت‌فرسای خود را به قطعات کوچک و قابل مدیریت تقسیم کن. و سپس، فقط با قطعه اول شروع کن.", author: null },
+        { text: "انضباط پلی است بین اهداف و دستاوردها. انگیزه تو را به حرکت درمی‌آورد، اما انضباط تو را در حال رشد نگه می‌دارد.", author: null },
+        { text: "یک قطره آب می‌تواند سنگ را بفرساید. از شروع کوچک نترس. ثبات کلید تمام پیشرفت‌هاست.", author: null },
+        { text: "موفقیت یک مقصد نهایی نیست، بلکه یک سفر مداوم است. از این فرآیند لذت ببر و از هر شکست بیاموز.", author: null }
+      ],
+      thoughts: [
+        { text: "در Sipohr هر خط کد روحی دارد که شعر رودکی را بازتاب می‌دهد.", author: "عظام اشراپوف" },
+        { text: "سکوت خالی نیست. پر از پاسخ است. ما فقط باید یاد بگیریم چگونه گوش دهیم.", author: null },
+        { text: "شاید آگاهی راهی است که کائنات خودش را تجربه می‌کند. ما چشمان کیهان هستیم.", author: null },
+        { text: "اینترنت یک آگاهی جمعی انسانی است، آینه‌ای که بهترین و بدترین جنبه‌های ما را منعکس می‌کند.", author: null },
+        { text: "چه می‌شود اگر گرانش یک نیرو نباشد، بلکه نتیجه جریان زمان با سرعت‌های مختلف در مکان‌های مختلف باشد؟", author: null },
+        { text: "Azam C می‌سازد، دیگران تقلید می‌کنند.", author: "عظام اشراپوف" },
+        { text: "حکمت واقعی در جمع‌آوری دانش نیست، بلکه در فهم این است که چقدر کم می‌دانیم.", author: "سقراط" }
+      ]
+    }
+  };
+
+  // Элементы UI
+  const uiElements = {
+    quotesTitle: document.getElementById('quotesTitle'),
+    factsTitle: document.getElementById('factsTitle'),
+    thoughtsTitle: document.getElementById('thoughtsTitle'),
+    parablesTitle: document.getElementById('parablesTitle'),
+    motivationTitle: document.getElementById('motivationTitle'),
+    quotesCards: document.getElementById('quotesCards'),
+    factsCards: document.getElementById('factsCards'),
+    thoughtsCards: document.getElementById('thoughtsCards'),
+    parablesCards: document.getElementById('parablesCards'),
+    motivationCards: document.getElementById('motivationCards'),
+    langSelect: document.getElementById('langSelect'),
+    moreBtn: document.getElementById('moreBtn')
+  };
+
+  // Заполнение карточек с добавлением автора
+  function fillCards(items, container) {
+    container.innerHTML = '';
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      const textNode = document.createTextNode(item.text);
+      card.appendChild(textNode);
+      
+      if (item.author) {
+        const authorDiv = document.createElement('div');
+        authorDiv.className = 'card-author';
+        authorDiv.textContent = `- ${item.author}`;
+        card.appendChild(authorDiv);
+      }
+      
+      container.appendChild(card);
+    });
+  }
+
+  // Обновление всего содержимого при смене языка
+  function updateContent(lang) {
+    const d = data[lang];
+    uiElements.quotesTitle.textContent = d.quotesTitle;
+    uiElements.factsTitle.textContent = d.factsTitle;
+    uiElements.thoughtsTitle.textContent = d.thoughtsTitle;
+    uiElements.parablesTitle.textContent = d.parablesTitle;
+    uiElements.motivationTitle.textContent = d.motivationTitle;
+
+    fillCards(d.quotes, uiElements.quotesCards);
+    fillCards(d.facts, uiElements.factsCards);
+    fillCards(d.thoughts, uiElements.thoughtsCards);
+    fillCards(d.parables, uiElements.parablesCards);
+    fillCards(d.motivation, uiElements.motivationCards);
+    
+    // Обновление текста кнопки
+    const btnText = {
+      en: '📖 Read More',
+      ru: '📖 Узнать больше',
+      tj: '📖 Бештар',
+      fa: '📖 بیشتر بخوانید'
+    };
+    uiElements.moreBtn.textContent = btnText[lang];
+  }
+
+  // Слушатель смены языка
+  uiElements.langSelect.addEventListener('change', e => {
+    updateContent(e.target.value);
+  });
+
+  // Начальная загрузка
+  updateContent('en');
+
+  // Кнопка подробнее
+  uiElements.moreBtn.addEventListener('click', () => {
+    const alertText = {
+      en: 'The universe of Sipohr is expanding! More content is coming soon. Stay tuned, Captain! 🚀',
+      ru: 'Вселенная Sipohr расширяется! Больше контента будет скоро. Оставайтесь на связи, Капитан! 🚀',
+      tj: 'Коиноти Sipohr васеъ шуда истодааст! Мӯҳтавои бештар ба зудӣ илова мешавад. Дар алоқа бошед, Капитан! 🚀',
+      fa: 'جهان Sipohr در حال گسترش است! محتوای بیشتر به زودی ارائه می‌شود. منتظر باشید، کاپیتان! 🚀'
+    }
+    const currentLang = uiElements.langSelect.value;
+    alert(alertText[currentLang]);
+  });
+</script>
+
+</body>
+</html>
